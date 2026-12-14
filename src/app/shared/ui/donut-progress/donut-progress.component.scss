@@ -1,0 +1,22 @@
+.donut-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.track {
+  stroke: var(--color-surface-muted);
+}
+
+.progress {
+  stroke: var(--color-primary);
+  transition: stroke-dashoffset 450ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.donut-label {
+  position: absolute;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+}

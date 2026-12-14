@@ -1,0 +1,10 @@
+<div
+  class="avatar"
+  [class.rounded-square]="shape() === 'square'"
+  [style.width.px]="size()"
+  [style.height.px]="size()"
+  [style.background]="background()"
+  [attr.aria-label]="name()"
+>
+  {{ initials() }}
+</div>

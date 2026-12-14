@@ -1,0 +1,10 @@
+<div
+  class="track"
+  role="progressbar"
+  [attr.aria-valuenow]="clamped()"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-label]="ariaLabel()"
+>
+  <div class="fill" [class]="'tone-' + tone()" [style.width.%]="clamped()"></div>
+</div>

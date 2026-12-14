@@ -1,0 +1,208 @@
+<app-ui-card>
+  <div class="panel-header">
+    <div>
+      <h2>Tour en cours (#{{ roundNumber() }})</h2>
+      <p class="panel-meta">
+        Bénéficiaire : <strong>{{ recipientName() }}</strong> • Échéance :
+        {{ dueDate() | frenchDate }}
+      </p>
+    </div>
+
+    @if (actorRole() === 'ORGANIZER') {
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="!facade.canCloseCurrentRound() || facade.submitting()"
+        (click)="onCloseRound()"
+      >
+        <mat-icon>check_circle</mat-icon>
+        Clôturer le tour
+      </button>
+    }
+  </div>
+
+  <div class="progress-block">
+    <div class="progress-labels">
+      <span>Confirmées : {{ facade.paidCount() }} / {{ facade.totalCount() }}</span>
+      <span>
+        Collecté : <strong>{{ facade.collectedAmountFormatted() | madCurrency }}</strong> /
+        {{ expectedAmountFormatted() | madCurrency }}
+      </span>
+    </div>
+    <app-ui-progress-bar
+      [value]="facade.progressPercentage()"
+      tone="green"
+      ariaLabel="Progression des cotisations"
+    />
+  </div>
+
+  @if (facade.loading()) {
+    <div class="skeleton-stack">
+      @for (i of [1, 2, 3]; track i) {
+        <app-ui-skeleton variant="line" height="44px" />
+      }
+    </div>
+  } @else if (facade.error(); as errorMessage) {
+    <app-ui-empty-state
+      icon="error_outline"
+      title="Erreur de chargement"
+      [description]="errorMessage"
+    />
+  } @else {
+    <!-- Desktop Table -->
+    <div class="desktop-table-wrap">
+      <table class="contrib-table">
+        <thead>
+          <tr>
+            <th>Membre</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of facade.contributionRows(); track row.id) {
+            <tr>
+              <td>
+                <div class="member-cell">
+                  <app-ui-avatar [name]="row.memberName" [size]="34" />
+                  <div>
+                    <strong>{{ row.memberName }}</strong>
+                    @if (row.note) {
+                      <small class="note">{{ row.note }}</small>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td><strong>{{ row.amountFormatted | madCurrency }}</strong></td>
+              <td>
+                <div class="status-chips">
+                  <app-ui-status-chip
+                    [label]="statusKey(row.status) | t"
+                    [tone]="statusTone(row.status)"
+                  />
+                  @if (row.late) {
+                    <app-ui-status-chip [label]="'status.late' | t" tone="danger" />
+                  }
+                </div>
+              </td>
+              <td>
+                <div class="row-actions">
+                  @if (row.canDeclare) {
+                    <button mat-flat-button type="button" (click)="openDeclareDialog(row)">
+                      J'ai payé
+                    </button>
+                  }
+                  @if (row.canUploadProof) {
+                    <button mat-stroked-button type="button" (click)="openUploadProofDialog(row)">
+                      <mat-icon>attach_file</mat-icon>
+                      {{ row.proof ? 'Preuve' : 'Ajouter preuve' }}
+                    </button>
+                  }
+                  @if (row.canViewProof) {
+                    <button mat-stroked-button type="button" (click)="openViewProofDialog(row)">
+                      <mat-icon>visibility</mat-icon>
+                      Voir la preuve
+                    </button>
+                  }
+                  @if (row.canConfirm) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="facade.submitting()"
+                      (click)="facade.confirm(row.id)"
+                    >
+                      Confirmer
+                    </button>
+                  }
+                  @if (row.canReject) {
+                    <button
+                      mat-button
+                      color="warn"
+                      type="button"
+                      [disabled]="facade.submitting()"
+                      (click)="openRejectDialog(row)"
+                    >
+                      Rejeter
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="mobile-cards">
+      @for (row of facade.contributionRows(); track row.id) {
+        <div class="mobile-card">
+          <div class="mobile-top">
+            <div class="member-cell">
+              <app-ui-avatar [name]="row.memberName" [size]="36" />
+              <div>
+                <strong>{{ row.memberName }}</strong>
+                <span class="amount-sub">{{ row.amountFormatted | madCurrency }}</span>
+              </div>
+            </div>
+            <div class="status-chips">
+              <app-ui-status-chip
+                [label]="statusKey(row.status) | t"
+                [tone]="statusTone(row.status)"
+              />
+              @if (row.late) {
+                <app-ui-status-chip [label]="'status.late' | t" tone="danger" />
+              }
+            </div>
+          </div>
+
+          @if (row.note) {
+            <p class="mobile-note">{{ row.note }}</p>
+          }
+
+          <div class="row-actions">
+            @if (row.canDeclare) {
+              <button mat-flat-button type="button" (click)="openDeclareDialog(row)">
+                J'ai payé
+              </button>
+            }
+            @if (row.canUploadProof) {
+              <button mat-stroked-button type="button" (click)="openUploadProofDialog(row)">
+                <mat-icon>attach_file</mat-icon>
+                {{ row.proof ? 'Preuve' : 'Ajouter preuve' }}
+              </button>
+            }
+            @if (row.canViewProof) {
+              <button mat-stroked-button type="button" (click)="openViewProofDialog(row)">
+                <mat-icon>visibility</mat-icon>
+                Voir la preuve
+              </button>
+            }
+            @if (row.canConfirm) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="facade.submitting()"
+                (click)="facade.confirm(row.id)"
+              >
+                Confirmer
+              </button>
+            }
+            @if (row.canReject) {
+              <button
+                mat-button
+                color="warn"
+                type="button"
+                [disabled]="facade.submitting()"
+                (click)="openRejectDialog(row)"
+              >
+                Rejeter
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</app-ui-card>

@@ -1,0 +1,58 @@
+<h2 mat-dialog-title>Start "{{ data.groupName }}"</h2>
+
+<mat-dialog-content class="dialog-content">
+  <div class="warning-box" role="note">
+    <mat-icon>lock</mat-icon>
+    <span>
+      Starting this group will <strong>lock membership</strong>. No one can join or leave once
+      rounds are generated.
+    </span>
+  </div>
+
+  <mat-radio-group [(ngModel)]="payoutOrder" class="mode-group">
+    <mat-radio-button value="RANDOM">Randomize payout order</mat-radio-button>
+    <mat-radio-button value="MANUAL">Set payout order manually (drag &amp; drop)</mat-radio-button>
+  </mat-radio-group>
+
+  @if (payoutOrder === 'MANUAL') {
+    <div
+      cdkDropList
+      (cdkDropListDropped)="onDrop($event)"
+      class="drag-list"
+      aria-label="Payout order"
+    >
+      @for (member of orderedMembers(); track member.id; let idx = $index) {
+        <div cdkDrag class="drag-item">
+          <mat-icon class="drag-handle">drag_indicator</mat-icon>
+          <span class="round-pill">Round {{ idx + 1 }}</span>
+          <div class="member-info">
+            <strong>{{ member.fullName }}</strong>
+            <small>{{ member.email }}</small>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (roundsFacade.error(); as errorMessage) {
+    <p class="error-banner" role="alert">{{ errorMessage }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="roundsFacade.starting()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="roundsFacade.starting()"
+    (click)="onConfirm()"
+  >
+    @if (roundsFacade.starting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Confirm &amp; Start Group
+    }
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,22 @@
+.page-title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-2xl);
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.profile-info h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.profile-info p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

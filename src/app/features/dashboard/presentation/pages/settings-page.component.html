@@ -1,0 +1,27 @@
+<h1 class="page-title">{{ 'nav.settings' | t }}</h1>
+
+<div class="settings-grid">
+  <app-ui-card>
+    <app-ui-card-header title="Langue de l'interface" icon="translate" />
+    <div class="lang-options" role="group" aria-label="Sélectionner la langue">
+      @for (lang of languages; track lang.code) {
+        <button
+          type="button"
+          class="lang-pill"
+          [class.active]="translate.locale() === lang.code"
+          (click)="translate.setLocale(lang.code)"
+        >
+          {{ lang.label }}
+        </button>
+      }
+    </div>
+  </app-ui-card>
+
+  <app-ui-card>
+    <app-ui-card-header [title]="'nav.helpTitle' | t" icon="headset_mic" />
+    <p class="support-text">
+      Besoin d'assistance avec un groupe Daret ? Écrivez-nous à
+      <strong>support&#64;daret.exemple.org</strong>.
+    </p>
+  </app-ui-card>
+</div>

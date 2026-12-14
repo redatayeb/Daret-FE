@@ -1,0 +1,16 @@
+<div class="empty-state">
+  <div class="icon-circle">
+    <mat-icon>{{ icon() }}</mat-icon>
+  </div>
+  <h3>{{ title() }}</h3>
+  @if (description()) {
+    <p>{{ description() }}</p>
+  }
+  @if (actionLabel() && actionLink()) {
+    <a mat-flat-button [routerLink]="actionLink()">{{ actionLabel() }}</a>
+  } @else if (actionLabel()) {
+    <button mat-flat-button type="button" (click)="actionClick.emit()">
+      {{ actionLabel() }}
+    </button>
+  }
+</div>

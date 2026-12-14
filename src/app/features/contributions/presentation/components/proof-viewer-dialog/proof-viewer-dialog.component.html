@@ -1,0 +1,29 @@
+<h2 mat-dialog-title>Preuve de paiement — {{ data.filename }}</h2>
+
+<mat-dialog-content class="viewer-content">
+  @if (facade.proofLoading()) {
+    <app-ui-skeleton variant="card" height="320px" />
+  } @else if (facade.proofError(); as errorMessage) {
+    <app-ui-empty-state
+      icon="error_outline"
+      title="Impossible d'afficher la preuve"
+      [description]="errorMessage"
+    />
+  } @else if (safeUrl()) {
+    @if (data.isPdf) {
+      <iframe class="pdf-frame" [src]="safeUrl()" [title]="data.filename"></iframe>
+    } @else {
+      <img class="full-image" [src]="safeUrl()" [alt]="data.filename" />
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (safeUrl()) {
+    <a mat-stroked-button [href]="safeUrl()" [download]="data.filename">
+      <mat-icon>download</mat-icon>
+      Télécharger
+    </a>
+  }
+  <button mat-flat-button type="button" mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

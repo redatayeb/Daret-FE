@@ -1,0 +1,54 @@
+<div class="form-container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Join a Daret Group</mat-card-title>
+      <mat-card-subtitle>Enter the 8-character invite code shared by the organizer</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="join-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Invite code</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="inviteCode"
+            maxlength="8"
+            placeholder="AbC123xy"
+          />
+          @if (
+            form.controls.inviteCode.hasError('required') &&
+            form.controls.inviteCode.touched
+          ) {
+            <mat-error>Invite code is required</mat-error>
+          }
+          @if (
+            form.controls.inviteCode.hasError('pattern') &&
+            form.controls.inviteCode.touched
+          ) {
+            <mat-error>Invite code must be 8 URL-safe characters</mat-error>
+          }
+        </mat-form-field>
+
+        @if (membershipFacade.error(); as errorMessage) {
+          <p class="error-banner" role="alert">{{ errorMessage }}</p>
+        }
+
+        <div class="actions">
+          <a mat-button routerLink="/groups/mine">Cancel</a>
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="membershipFacade.submitting() || form.invalid"
+          >
+            @if (membershipFacade.submitting()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              Join Group
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

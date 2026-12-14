@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>Reject {{ data.memberName }}'s Payment</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Reason</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="reason"
+        placeholder="e.g. Transfer not received yet"
+      ></textarea>
+      @if (form.controls.reason.hasError('required') && form.controls.reason.touched) {
+        <mat-error>Rejection reason is required</mat-error>
+      }
+    </mat-form-field>
+
+    @if (facade.error(); as errorMessage) {
+      <p class="error-banner" role="alert">{{ errorMessage }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="facade.submitting()">
+    Cancel
+  </button>
+  <button
+    mat-flat-button
+    color="warn"
+    type="button"
+    [disabled]="facade.submitting() || form.invalid"
+    (click)="onSubmit()"
+  >
+    @if (facade.submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Reject Payment
+    }
+  </button>
+</mat-dialog-actions>

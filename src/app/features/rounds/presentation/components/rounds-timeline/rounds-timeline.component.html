@@ -1,0 +1,54 @@
+<section class="timeline-section">
+  @if (loading()) {
+    <div class="skeleton-list">
+      @for (i of [1, 2, 3]; track i) {
+        <app-ui-skeleton variant="card" height="68px" />
+      }
+    </div>
+  } @else if (error(); as errorMessage) {
+    <app-ui-empty-state
+      icon="error_outline"
+      title="Erreur de chargement"
+      [description]="errorMessage"
+    />
+  } @else if (rounds().length === 0) {
+    <app-ui-empty-state
+      icon="schedule"
+      title="Aucun tour généré"
+      description="Le calendrier des tours sera créé dès que l'organisateur démarrera le groupe."
+    />
+  } @else {
+    <ol class="timeline">
+      @for (round of rounds(); track round.id) {
+        <li class="timeline-item" [class.current]="round.status === 'CURRENT'">
+          <div class="round-marker">
+            <mat-icon>
+              {{
+                round.status === 'CURRENT'
+                  ? 'play_circle'
+                  : round.status === 'CLOSED'
+                    ? 'check_circle'
+                    : 'schedule'
+              }}
+            </mat-icon>
+          </div>
+
+          <div class="round-content">
+            <div class="round-top">
+              <strong>Tour {{ round.roundNumber }}</strong>
+              <app-ui-status-chip
+                [label]="statusKey(round.status) | t"
+                [tone]="statusTone(round.status)"
+              />
+            </div>
+            <div class="round-meta">
+              <span>Échéance : {{ round.dueDate | frenchDate }}</span>
+              <span>Bénéficiaire : <strong>{{ round.recipientName }}</strong></span>
+              <span>Cagnotte : {{ round.expectedAmountFormatted | madCurrency }}</span>
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</section>

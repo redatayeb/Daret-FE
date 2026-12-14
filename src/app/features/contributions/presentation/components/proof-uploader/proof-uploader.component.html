@@ -1,0 +1,105 @@
+<div class="uploader-root">
+  @if (existingProof() && !previewFile()) {
+    <div class="existing-card">
+      <div class="file-meta">
+        <mat-icon>{{ existingProof()!.isPdf ? 'picture_as_pdf' : 'image' }}</mat-icon>
+        <div>
+          <strong>{{ existingProof()!.filename }}</strong>
+          <small>{{ existingProof()!.sizeLabel }}</small>
+        </div>
+      </div>
+
+      <div class="file-actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="facade.submitting()"
+          (click)="openFilePicker(fileInput)"
+        >
+          Remplacer
+        </button>
+        <button
+          mat-button
+          color="warn"
+          type="button"
+          [disabled]="facade.submitting()"
+          (click)="onRemoveExisting()"
+        >
+          Supprimer
+        </button>
+      </div>
+    </div>
+  } @else if (previewFile(); as file) {
+    <div class="preview-card">
+      @if (previewImageUrl()) {
+        <img class="thumb" [src]="previewImageUrl()" [alt]="file.name" />
+      } @else {
+        <div class="pdf-badge">
+          <mat-icon>picture_as_pdf</mat-icon>
+        </div>
+      }
+
+      <div class="file-meta">
+        <strong>{{ file.name }}</strong>
+        <small>{{ formatBytes(file.size) }}</small>
+      </div>
+
+      <div class="file-actions">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="facade.uploadProgress() !== null"
+          (click)="openFilePicker(fileInput)"
+        >
+          Remplacer
+        </button>
+        <button
+          mat-button
+          color="warn"
+          type="button"
+          [disabled]="facade.uploadProgress() !== null"
+          (click)="clearLocalFile()"
+        >
+          Retirer
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="dropzone"
+      [class.dragging]="isDragging()"
+      role="button"
+      tabindex="0"
+      aria-label="Déposer ou sélectionner une preuve de paiement (JPEG, PNG, WEBP ou PDF, max 5 Mo)"
+      (click)="openFilePicker(fileInput)"
+      (keydown.enter)="openFilePicker(fileInput)"
+      (keydown.space)="$event.preventDefault(); openFilePicker(fileInput)"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <mat-icon class="drop-icon">cloud_upload</mat-icon>
+      <p class="drop-title">Glissez votre justificatif ici ou cliquez pour parcourir</p>
+      <small class="drop-hint">JPEG, PNG, WEBP ou PDF — 5 Mo max</small>
+    </div>
+  }
+
+  <input
+    #fileInput
+    type="file"
+    class="sr-only"
+    accept="image/jpeg,image/png,image/webp,application/pdf"
+    (change)="onFileInputChange($event)"
+  />
+
+  @if (facade.uploadProgress(); as progress) {
+    <div class="progress-wrap">
+      <app-ui-progress-bar [value]="progress" tone="green" ariaLabel="Téléversement de la preuve" />
+      <small>Téléversement : {{ progress }}%</small>
+    </div>
+  }
+
+  @if (localError() || facade.proofError()) {
+    <p class="error-banner" role="alert">{{ localError() || facade.proofError() }}</p>
+  }
+</div>

@@ -1,0 +1,34 @@
+<section class="page-header">
+  <div>
+    <h1>My Daret Groups</h1>
+    <p class="subtitle">Track your monthly rotating-savings circles</p>
+  </div>
+  <a mat-flat-button routerLink="/groups/new">
+    <mat-icon>add</mat-icon>
+    New Group
+  </a>
+</section>
+
+@if (groupsFacade.loading()) {
+  <app-loading-spinner message="Loading your Daret groups..." />
+} @else if (groupsFacade.error(); as errorMessage) {
+  <div class="state-box error" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button mat-stroked-button type="button" (click)="groupsFacade.loadGroups()">
+      Retry
+    </button>
+  </div>
+} @else if (groupsFacade.groups().length === 0) {
+  <div class="state-box empty">
+    <mat-icon>savings</mat-icon>
+    <h2>No Daret groups yet</h2>
+    <p>Create your first group to start organizing monthly contributions.</p>
+    <a mat-flat-button routerLink="/groups/new">Create a Group</a>
+  </div>
+} @else {
+  <div class="groups-grid">
+    @for (group of groupsFacade.groups(); track group.id) {
+      <app-group-card [group]="group" />
+    }
+  </div>
+}

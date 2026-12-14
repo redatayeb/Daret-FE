@@ -1,0 +1,18 @@
+<h1 class="page-title">{{ 'nav.profile' | t }}</h1>
+
+@if (authFacade.user(); as user) {
+  <app-ui-card>
+    <div class="profile-row">
+      <app-ui-avatar [name]="user.fullName" [size]="64" />
+      <div class="profile-info">
+        <h2>{{ user.fullName }}</h2>
+        <p>{{ user.email }}</p>
+      </div>
+      <span class="spacer"></span>
+      <button mat-stroked-button color="warn" type="button" (click)="authFacade.logout()">
+        <mat-icon>logout</mat-icon>
+        {{ 'nav.logout' | t }}
+      </button>
+    </div>
+  </app-ui-card>
+}

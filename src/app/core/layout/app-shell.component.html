@@ -1,0 +1,52 @@
+@if (!authFacade.isAuthenticated()) {
+  <router-outlet />
+} @else {
+  <mat-sidenav-container class="shell-container">
+    <mat-sidenav
+      #drawer
+      [mode]="isMobile() ? 'over' : 'side'"
+      [opened]="!isMobile()"
+      class="shell-sidenav"
+    >
+      <app-sidebar
+        [badgeLabel]="notificationsFacade.badgeLabel()"
+        (navigate)="isMobile() && drawer.close()"
+        (logout)="authFacade.logout()"
+      />
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell-content">
+      <app-topbar
+        [userName]="authFacade.user()?.fullName ?? 'Utilisateur'"
+        [showMenuButton]="isMobile()"
+        (menuClick)="drawer.toggle()"
+        (logout)="authFacade.logout()"
+      />
+
+      <main class="main-content" [class.with-bottom-nav]="isMobile()">
+        <router-outlet />
+      </main>
+
+      @if (isMobile()) {
+        <nav class="bottom-nav" aria-label="Navigation mobile">
+          <a class="bottom-link" routerLink="/dashboard" routerLinkActive="active">
+            <mat-icon>home</mat-icon>
+            <span>{{ 'nav.home' | t }}</span>
+          </a>
+          <a class="bottom-link" routerLink="/groups/mine" routerLinkActive="active">
+            <mat-icon>groups</mat-icon>
+            <span>{{ 'nav.groups' | t }}</span>
+          </a>
+          <a class="bottom-link" routerLink="/transactions" routerLinkActive="active">
+            <mat-icon>swap_horiz</mat-icon>
+            <span>{{ 'nav.transactions' | t }}</span>
+          </a>
+          <a class="bottom-link" routerLink="/profile" routerLinkActive="active">
+            <mat-icon>person</mat-icon>
+            <span>{{ 'nav.profile' | t }}</span>
+          </a>
+        </nav>
+      }
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+}

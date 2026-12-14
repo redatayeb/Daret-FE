@@ -1,0 +1,63 @@
+<aside class="sidebar" aria-label="Navigation principale">
+  <a class="brand" routerLink="/dashboard" (click)="navigate.emit()">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="9" r="4" fill="#0B6B3F" />
+        <circle cx="8" cy="14" r="3" fill="#0B6B3F" opacity="0.85" />
+        <circle cx="24" cy="14" r="3" fill="#0B6B3F" opacity="0.85" />
+        <path
+          d="M9 24c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5v1.5H9V24z"
+          fill="#0B6B3F"
+        />
+        <path
+          d="M3 25.5c0-2.7 2-4.7 4.7-4.7 1.1 0 2 .3 2.8.9-.9 1.1-1.5 2.4-1.5 3.8H3z"
+          fill="#0B6B3F"
+          opacity="0.75"
+        />
+        <path
+          d="M29 25.5c0-2.7-2-4.7-4.7-4.7-1.1 0-2 .3-2.8.9.9 1.1 1.5 2.4 1.5 3.8H29z"
+          fill="#0B6B3F"
+          opacity="0.75"
+        />
+      </svg>
+    </div>
+    <span class="brand-name">{{ 'app.name' | t }}</span>
+  </a>
+
+  <nav class="nav-list">
+    @for (item of navItems; track item.route) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        (click)="navigate.emit()"
+      >
+        <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+        <span class="nav-label">{{ item.labelKey | t }}</span>
+        @if (item.isNotifications && badgeLabel()) {
+          <span class="nav-badge" aria-label="Notifications non lues">
+            {{ badgeLabel() }}
+          </span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="help-card">
+      <div class="help-icon">
+        <mat-icon>headset_mic</mat-icon>
+      </div>
+      <p class="help-title">{{ 'nav.helpTitle' | t }}</p>
+      <p class="help-subtitle">{{ 'nav.helpSubtitle' | t }}</p>
+      <a class="help-btn" routerLink="/settings" (click)="navigate.emit()">
+        {{ 'nav.helpButton' | t }}
+      </a>
+    </div>
+
+    <button class="logout-btn" type="button" (click)="logout.emit()">
+      <mat-icon>logout</mat-icon>
+      <span>{{ 'nav.logout' | t }}</span>
+    </button>
+  </div>
+</aside>

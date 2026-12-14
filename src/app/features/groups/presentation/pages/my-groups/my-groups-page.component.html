@@ -1,0 +1,103 @@
+<section class="page-header">
+  <div>
+    <h1>{{ 'groups.title' | t }}</h1>
+    <p class="subtitle">{{ 'groups.subtitle' | t }}</p>
+  </div>
+  <div class="header-actions">
+    <a mat-stroked-button routerLink="/groups/join">
+      <mat-icon>group_add</mat-icon>
+      {{ 'groups.join' | t }}
+    </a>
+    <a mat-flat-button routerLink="/groups/new">
+      <mat-icon>add</mat-icon>
+      {{ 'groups.create' | t }}
+    </a>
+  </div>
+</section>
+
+<div class="filters-row" role="group" aria-label="Filtrer par statut">
+  @for (f of filters; track f.value) {
+    <button
+      type="button"
+      class="filter-pill"
+      [class.active]="selectedFilter() === f.value"
+      (click)="selectedFilter.set(f.value)"
+    >
+      {{ f.labelKey | t }}
+    </button>
+  }
+</div>
+
+@if (membershipFacade.loading()) {
+  <div class="groups-grid">
+    @for (i of [1, 2, 3]; track i) {
+      <app-ui-skeleton variant="card" height="190px" />
+    }
+  </div>
+} @else if (membershipFacade.error(); as errorMessage) {
+  <app-ui-empty-state
+    icon="error_outline"
+    title="Impossible de charger vos groupes"
+    [description]="errorMessage"
+    [actionLabel]="'common.retry' | t"
+    (actionClick)="membershipFacade.loadMyGroups()"
+  />
+} @else if (filteredGroups().length === 0) {
+  <app-ui-empty-state
+    icon="savings"
+    [title]="'groups.emptyTitle' | t"
+    [description]="'groups.emptyDesc' | t"
+    [actionLabel]="'groups.create' | t"
+    actionLink="/groups/new"
+  />
+} @else {
+  <div class="groups-grid">
+    @for (group of filteredGroups(); track group.id) {
+      <app-ui-card>
+        <div class="card-top">
+          <app-ui-avatar [name]="group.name" [size]="44" shape="square" />
+          <div class="card-titles">
+            <a class="group-title" [routerLink]="['/groups', group.id]">{{ group.name }}</a>
+            <span class="owner-line">{{ group.ownerFullName }}</span>
+          </div>
+          <div class="badges">
+            <app-ui-status-chip
+              [label]="(group.myRole === 'ORGANIZER' ? 'role.organizer' : 'role.member') | t"
+              [tone]="group.myRole === 'ORGANIZER' ? 'info' : 'neutral'"
+            />
+            <app-ui-status-chip
+              [label]="statusKey(group.status) | t"
+              [tone]="statusTone(group.status)"
+            />
+          </div>
+        </div>
+
+        @if (group.description) {
+          <p class="description">{{ group.description }}</p>
+        }
+
+        <div class="facts-grid">
+          <div class="fact">
+            <span class="fact-label">Mensualité</span>
+            <strong>{{ group.monthlyAmountFormatted | madCurrency }}</strong>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Cagnotte</span>
+            <strong>{{ group.totalPotFormatted | madCurrency }}</strong>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Membres</span>
+            <strong>{{ group.maxMembers }}</strong>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <a mat-stroked-button [routerLink]="['/groups', group.id]">
+            {{ 'dashboard.viewDetails' | t }}
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </a>
+        </div>
+      </app-ui-card>
+    }
+  </div>
+}

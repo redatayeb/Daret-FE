@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>Déclarer un paiement ({{ data.amountFormatted }})</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Date de paiement (optionnel)</mat-label>
+      <input matInput type="date" formControlName="paymentDate" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Note (optionnel)</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        formControlName="note"
+        placeholder="Référence virement, espèces en main propre..."
+      ></textarea>
+    </mat-form-field>
+
+    <div class="proof-section">
+      <span class="proof-label">Justificatif (optionnel)</span>
+      <app-proof-uploader
+        [contributionId]="data.contributionId"
+        [autoUpload]="false"
+        (fileSelected)="selectedProofFile = $event"
+      />
+    </div>
+
+    @if (facade.error(); as errorMessage) {
+      <p class="error-banner" role="alert">{{ errorMessage }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="facade.submitting()">
+    Annuler
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="facade.submitting() || form.invalid"
+    (click)="onSubmit()"
+  >
+    @if (facade.submitting()) {
+      <mat-spinner diameter="20" />
+    } @else {
+      Confirmer la déclaration
+    }
+  </button>
+</mat-dialog-actions>

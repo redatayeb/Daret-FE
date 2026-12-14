@@ -1,0 +1,220 @@
+<div class="back-row">
+  <a mat-button routerLink="/groups/mine">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'groups.backToList' | t }}
+  </a>
+</div>
+
+@if (membershipFacade.loading()) {
+  <div class="skeleton-stack">
+    <app-ui-skeleton variant="card" height="150px" />
+    <app-ui-skeleton variant="card" height="320px" />
+  </div>
+} @else if (membershipFacade.error(); as errorMessage) {
+  <app-ui-empty-state
+    icon="error_outline"
+    title="Impossible de charger le groupe"
+    [description]="errorMessage"
+  />
+} @else if (membershipFacade.selectedGroup(); as group) {
+  <app-ui-card class="header-card">
+    <div class="group-header">
+      <div class="header-left">
+        <app-ui-avatar [name]="group.name" [size]="52" shape="square" />
+        <div>
+          <div class="title-row">
+            <h1>{{ group.name }}</h1>
+            <app-ui-status-chip
+              [label]="(group.myRole === 'ORGANIZER' ? 'role.organizer' : 'role.member') | t"
+              [tone]="group.myRole === 'ORGANIZER' ? 'info' : 'neutral'"
+            />
+            <app-ui-status-chip
+              [label]="statusKey(group.status) | t"
+              [tone]="statusTone(group.status)"
+            />
+          </div>
+          @if (group.description) {
+            <p class="subtitle">{{ group.description }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="header-actions">
+        @if (group.myRole === 'ORGANIZER' && group.status === 'DRAFT') {
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="membershipFacade.members().length < 2"
+            (click)="openStartDialog(group)"
+          >
+            <mat-icon>play_arrow</mat-icon>
+            {{ 'groups.startGroup' | t }}
+          </button>
+        }
+
+
+        @if (group.myRole === 'MEMBER' && group.status === 'DRAFT') {
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            [disabled]="membershipFacade.submitting()"
+            (click)="confirmLeave(group.id)"
+          >
+            <mat-icon>exit_to_app</mat-icon>
+            {{ 'groups.leaveGroup' | t }}
+          </button>
+        }
+
+        @if (group.myRole === 'ORGANIZER' && group.status === 'DRAFT') {
+       
+          
+          <button mat-flat-button color="warn" type="button" (click)="confirmDelete(group)">
+          <mat-icon>delete</mat-icon>
+          Delete
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="facts-bar">
+      <div class="fact-item">
+        <span class="fact-label">Mensualité</span>
+        <strong>{{ group.monthlyAmountFormatted | madCurrency }}</strong>
+      </div>
+      <div class="fact-item">
+        <span class="fact-label">Membres</span>
+        <strong>{{ membershipFacade.members().length }} / {{ group.maxMembers }}</strong>
+      </div>
+      <div class="fact-item">
+        <span class="fact-label">Date de début</span>
+        <strong>{{ group.startDate ? (group.startDate | frenchDate) : 'À définir' }}</strong>
+      </div>
+      <div class="fact-item">
+        <span class="fact-label">Cagnotte</span>
+        <strong>{{ group.totalPotFormatted | madCurrency }}</strong>
+      </div>
+    </div>
+  </app-ui-card>
+
+  <div class="tabs-shell">
+    <mat-tab-group [attr.aria-label]="group.name">
+      <mat-tab [label]="'groups.tabOverview' | t">
+        <div class="tab-body">
+          <app-ui-card>
+            <div class="invite-box">
+              <div>
+                <span class="invite-label">{{ 'groups.inviteCode' | t }}</span>
+                <code class="invite-code">{{ group.inviteCode }}</code>
+              </div>
+
+              <div class="invite-actions">
+                <button mat-stroked-button type="button" (click)="copyInviteCode(group.inviteCode)">
+                  <mat-icon>content_copy</mat-icon>
+                  {{ 'groups.copyCode' | t }}
+                </button>
+
+                @if (group.myRole === 'ORGANIZER') {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="membershipFacade.submitting()"
+                    (click)="membershipFacade.regenerateInviteCode(group.id)"
+                  >
+                    <mat-icon>refresh</mat-icon>
+                    {{ 'groups.regenerateCode' | t }}
+                  </button>
+                }
+              </div>
+            </div>
+          </app-ui-card>
+
+          @if (roundsFacade.currentRound(); as current) {
+            <app-current-round-panel
+              [roundId]="current.id"
+              [roundNumber]="current.roundNumber"
+              [dueDate]="current.dueDate"
+              [recipientName]="current.recipientName"
+              [expectedAmountFormatted]="current.expectedAmountFormatted"
+              [currentUserId]="authFacade.user()?.id ?? 0"
+              [actorRole]="group.myRole"
+              (roundClosed)="onRoundClosed(group.id)"
+            />
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab [label]="'groups.tabMembers' | t">
+        <div class="tab-body">
+          <app-ui-card>
+            <div class="members-list">
+              @for (member of membershipFacade.members(); track member.id) {
+                <div class="member-row">
+                  <app-ui-avatar [name]="member.fullName" [size]="40" />
+                  <div class="member-info">
+                    <strong>#{{ member.payoutOrder }} — {{ member.fullName }}</strong>
+                    <span>{{ member.email }}</span>
+                  </div>
+                  <app-ui-status-chip
+                    [label]="(member.role === 'ORGANIZER' ? 'role.organizer' : 'role.member') | t"
+                    [tone]="member.role === 'ORGANIZER' ? 'info' : 'neutral'"
+                  />
+                  @if (
+                    group.myRole === 'ORGANIZER' &&
+                    group.status === 'DRAFT' &&
+                    member.role !== 'ORGANIZER'
+                  ) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Retirer ce membre"
+                      [disabled]="membershipFacade.submitting()"
+                      (click)="membershipFacade.removeMember(group.id, member.userId)"
+                    >
+                      <mat-icon>person_remove</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </app-ui-card>
+        </div>
+      </mat-tab>
+
+      <mat-tab [label]="'groups.tabRounds' | t">
+        <div class="tab-body">
+          <app-ui-card>
+            <app-rounds-timeline
+              [rounds]="roundsFacade.rounds()"
+              [loading]="roundsFacade.loading()"
+              [error]="roundsFacade.error()"
+            />
+          </app-ui-card>
+        </div>
+      </mat-tab>
+
+      <mat-tab [label]="'groups.tabContributions' | t">
+        <div class="tab-body">
+          @if (roundsFacade.currentRound(); as current) {
+            <app-current-round-panel
+              [roundId]="current.id"
+              [roundNumber]="current.roundNumber"
+              [dueDate]="current.dueDate"
+              [recipientName]="current.recipientName"
+              [expectedAmountFormatted]="current.expectedAmountFormatted"
+              [currentUserId]="authFacade.user()?.id ?? 0"
+              [actorRole]="group.myRole"
+              (roundClosed)="onRoundClosed(group.id)"
+            />
+          } @else {
+            <app-ui-empty-state
+              icon="payments"
+              title="Aucun tour en cours"
+              description="Les contributions seront disponibles dès que le groupe sera démarré."
+            />
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+}

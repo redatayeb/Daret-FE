@@ -1,0 +1,21 @@
+<article class="stat-card">
+  <div class="icon-tile" [class]="'tone-' + tone()">
+    <mat-icon>{{ icon() }}</mat-icon>
+  </div>
+
+  <div class="stat-body">
+    <span class="stat-label">{{ label() }}</span>
+    <div class="stat-value-row">
+      <strong class="stat-value">{{ value() }}</strong>
+      @if (deltaChip()) {
+        <span class="delta-chip">{{ deltaChip() }}</span>
+      }
+    </div>
+    @if (linkLabel() && linkTo()) {
+      <a class="stat-link" [routerLink]="linkTo()">
+        <span>{{ linkLabel() }}</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </a>
+    }
+  </div>
+</article>

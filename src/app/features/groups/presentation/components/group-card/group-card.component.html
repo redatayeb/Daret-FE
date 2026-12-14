@@ -1,0 +1,29 @@
+<mat-card class="group-card">
+  <mat-card-header>
+    <mat-card-title>{{ group().name }}</mat-card-title>
+    <mat-card-subtitle>Organizer: {{ group().ownerFullName }}</mat-card-subtitle>
+    <span class="spacer"></span>
+    <mat-chip>{{ group().status }}</mat-chip>
+  </mat-card-header>
+
+  <mat-card-content class="card-body">
+    @if (group().description) {
+      <p class="description">{{ group().description }}</p>
+    }
+
+    <div class="metrics">
+      <div class="metric">
+        <mat-icon>payments</mat-icon>
+        <span>{{ group().monthlyAmountFormatted }} / month</span>
+      </div>
+      <div class="metric">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>Pot: {{ group().totalPotFormatted }}</span>
+      </div>
+      <div class="metric">
+        <mat-icon>group</mat-icon>
+        <span>{{ group().maxMembers }} members</span>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

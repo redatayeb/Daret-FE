@@ -1,0 +1,64 @@
+<h1 class="page-title">{{ 'nav.transactions' | t }}</h1>
+
+<app-ui-card>
+  <app-ui-card-header [title]="'dashboard.recentTransactions' | t" icon="swap_horiz" />
+
+  @if (facade.loading()) {
+    <app-ui-skeleton variant="card" height="220px" />
+  } @else if (facade.error(); as errorMessage) {
+    <app-ui-empty-state
+      icon="error_outline"
+      title="Impossible de charger les transactions"
+      [description]="errorMessage"
+      [actionLabel]="'common.retry' | t"
+      (actionClick)="facade.load()"
+    />
+  } @else if (facade.recentTransactions().length === 0) {
+    <app-ui-empty-state
+      icon="receipt_long"
+      title="Aucune transaction pour le moment"
+      description="Vos cotisations confirmées et vos versements reçus apparaîtront ici."
+      actionLabel="Voir mes groupes"
+      actionLink="/groups/mine"
+    />
+  } @else {
+    <div class="tx-wrap">
+      <table class="tx-table">
+        <thead>
+          <tr>
+            <th>{{ 'dashboard.description' | t }}</th>
+            <th>{{ 'dashboard.amount' | t }}</th>
+            <th>{{ 'dashboard.date' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of facade.recentTransactions(); track $index) {
+            <tr>
+              <td>
+                <div class="tx-desc">
+                  <span
+                    class="tx-badge"
+                    [class.in]="tx.direction === 'IN'"
+                    [class.out]="tx.direction === 'OUT'"
+                  >
+                    {{ tx.direction === 'IN' ? '+' : '−' }}
+                  </span>
+                  <span>{{ tx.description }}</span>
+                </div>
+              </td>
+              <td>
+                <strong
+                  [class.amount-in]="tx.direction === 'IN'"
+                  [class.amount-out]="tx.direction === 'OUT'"
+                >
+                  {{ tx.signedAmount | madCurrency: true }}
+                </strong>
+              </td>
+              <td class="tx-date">{{ tx.date | frenchDate: 'datetime' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-ui-card>

@@ -1,0 +1,15 @@
+<div class="card-header">
+  <div class="title-group">
+    @if (icon()) {
+      <mat-icon class="header-icon">{{ icon() }}</mat-icon>
+    }
+    <h2 class="header-title">{{ title() }}</h2>
+  </div>
+
+  @if (linkLabel() && linkTo()) {
+    <a class="header-link" [routerLink]="linkTo()">
+      <span>{{ linkLabel() }}</span>
+      <mat-icon>arrow_forward</mat-icon>
+    </a>
+  }
+</div>

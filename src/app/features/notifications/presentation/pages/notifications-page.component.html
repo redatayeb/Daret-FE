@@ -1,0 +1,91 @@
+<section class="page-header">
+  <h1>{{ 'nav.notifications' | t }}</h1>
+  @if (facade.unreadCount() > 0) {
+    <button mat-stroked-button type="button" (click)="facade.markAllRead()">
+      <mat-icon>done_all</mat-icon>
+      Tout marquer comme lu
+    </button>
+  }
+</section>
+
+@if (facade.loading() && facade.notifications().length === 0) {
+  <div class="skeleton-stack">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <app-ui-skeleton variant="card" height="76px" />
+    }
+  </div>
+} @else if (facade.error() && facade.notifications().length === 0) {
+  <app-ui-empty-state
+    icon="error_outline"
+    title="Impossible de charger les notifications"
+    [description]="facade.error()!"
+    [actionLabel]="'common.retry' | t"
+    (actionClick)="facade.load()"
+  />
+} @else if (facade.notifications().length === 0) {
+  <app-ui-empty-state
+    icon="notifications_none"
+    title="Aucune notification"
+    description="Vous serez alerté dès qu'un paiement est déclaré, confirmé ou qu'un tour approche."
+    actionLabel="Retour à l'accueil"
+    actionLink="/dashboard"
+  />
+} @else {
+  <div class="groups-stack">
+    @for (group of groupedNotifications(); track group.label) {
+      <section class="day-section">
+        <h2 class="day-heading">{{ group.label }}</h2>
+        <app-ui-card [noPadding]="true">
+          @for (item of group.items; track item.id) {
+            <div
+              class="notif-row"
+              [class.unread]="!item.isRead"
+              role="button"
+              tabindex="0"
+              (click)="onSelect(item)"
+              (keydown.enter)="onSelect(item)"
+            >
+              <div class="type-icon" [class]="'tone-' + toneFor(item.type)">
+                <mat-icon>{{ iconFor(item.type) }}</mat-icon>
+              </div>
+
+              <div class="notif-body">
+                <div class="notif-top">
+                  <strong>{{ item.title }}</strong>
+                  <span class="time">{{ item.createdAt | relativeTime }}</span>
+                </div>
+                <p class="notif-message">{{ item.message }}</p>
+              </div>
+
+              @if (!item.isRead) {
+                <span class="unread-dot" aria-label="Non lue"></span>
+              }
+
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Supprimer la notification"
+                (click)="onDelete($event, item.id)"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          }
+        </app-ui-card>
+      </section>
+    }
+
+    @if (facade.hasMore()) {
+      <div class="load-more-row">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="facade.loading()"
+          (click)="facade.loadMore()"
+        >
+          Charger plus
+        </button>
+      </div>
+    }
+  </div>
+}

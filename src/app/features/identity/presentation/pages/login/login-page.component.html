@@ -1,0 +1,86 @@
+<div class="auth-split">
+  <aside class="auth-hero" aria-hidden="true">
+    <div class="hero-content">
+      <div class="hero-brand">Daret</div>
+      <h2>{{ 'auth.tagline' | t }}</h2>
+      <p>Suivez vos cotisations, vos tours et votre épargne mensuelle en toute sérénité.</p>
+    </div>
+
+    <svg class="hero-skyline" viewBox="0 0 420 140" fill="none">
+      <path
+        d="M0 140V108h32V86h24v22h20V74h28v34h36V90h24v18h30V38l12-16 12 16v70h28V82h24v26h30V88h22v20h54v32H0z"
+        fill="#FFFFFF"
+        opacity="0.12"
+      />
+      <rect x="200" y="34" width="18" height="78" fill="#FFFFFF" opacity="0.22" />
+      <rect x="205" y="18" width="8" height="16" fill="#FFFFFF" opacity="0.25" />
+      <path d="M330 112c0-22-4-38-8-48" stroke="#FFFFFF" stroke-width="3" opacity="0.25" />
+      <path
+        d="M322 64c-12-5-20 3-23 8M322 64c12-5 20 3 23 8M322 64c-7-12-18-12-23-9"
+        stroke="#FFFFFF"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        opacity="0.25"
+      />
+    </svg>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-box">
+      <app-ui-card>
+        <div class="form-header">
+          <h1>{{ 'auth.loginTitle' | t }}</h1>
+          <p>{{ 'auth.loginSubtitle' | t }}</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" autocomplete="email" />
+            @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+              <mat-error>L'email est requis</mat-error>
+            }
+            @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+              <mat-error>Adresse email invalide</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+            />
+            @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+              <mat-error>Le mot de passe est requis</mat-error>
+            }
+          </mat-form-field>
+
+          @if (authFacade.error(); as errorMessage) {
+            <p class="error-banner" role="alert">{{ errorMessage }}</p>
+          }
+
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="authFacade.loading() || form.invalid"
+            class="submit-btn"
+          >
+            @if (authFacade.loading()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              {{ 'auth.signIn' | t }}
+            }
+          </button>
+        </form>
+
+        <div class="switch-row">
+          <span>Nouveau sur Daret ?</span>
+          <a routerLink="/auth/register">{{ 'auth.createAccount' | t }}</a>
+        </div>
+      </app-ui-card>
+    </div>
+  </main>
+</div>

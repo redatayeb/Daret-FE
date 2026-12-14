@@ -1,0 +1,365 @@
+<section class="greeting-banner">
+  <div class="greeting-text">
+    <h1>{{ 'dashboard.greeting' | t: { name: facade.firstName() } }} 👋</h1>
+    <p>{{ 'dashboard.subtitle' | t }}</p>
+  </div>
+
+  <svg class="skyline-svg" viewBox="0 0 320 110" fill="none" aria-hidden="true">
+    <path
+      d="M0 110V88h24V72h18v16h16V60h22v28h28V76h18v12h24V34l9-12 9 12v54h22V68h20v20h24V74h18v14h42v22H0z"
+      fill="#0B6B3F"
+      opacity="0.10"
+    />
+    <rect x="139" y="28" width="16" height="62" rx="1" fill="#0B6B3F" opacity="0.22" />
+    <rect x="143" y="16" width="8" height="12" fill="#0B6B3F" opacity="0.25" />
+    <path d="M147 8l2 8h-4l2-8z" fill="#0B6B3F" opacity="0.3" />
+    <path d="M245 90c0-18-3-30-6-38" stroke="#0B6B3F" stroke-width="2.5" opacity="0.25" />
+    <path
+      d="M239 52c-10-4-16 2-18 6M239 52c10-4 16 2 18 6M239 52c-6-10-14-10-18-8M239 52c6-10 14-10 18-8"
+      stroke="#0B6B3F"
+      stroke-width="2"
+      stroke-linecap="round"
+      opacity="0.25"
+    />
+  </svg>
+</section>
+
+@if (facade.loading()) {
+  <div class="stats-grid">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <app-ui-skeleton variant="card" height="92px" />
+    }
+  </div>
+  <div class="dashboard-grid">
+    <app-ui-skeleton variant="card" height="280px" />
+    <app-ui-skeleton variant="card" height="280px" />
+  </div>
+} @else if (facade.error(); as errorMessage) {
+  <app-ui-empty-state
+    icon="error_outline"
+    title="Impossible de charger le tableau de bord"
+    [description]="errorMessage"
+    [actionLabel]="'common.retry' | t"
+    (actionClick)="facade.load()"
+  />
+} @else if (facade.groupsCount() === 0) {
+  <app-ui-card>
+    <div class="welcome-empty" data-testid="dashboard-empty-state">
+      <div class="welcome-icon">
+        <mat-icon>savings</mat-icon>
+      </div>
+      <h2>Bienvenue sur Daret !</h2>
+      <p>
+        Vous n'appartenez à aucun groupe pour le moment. Créez votre premier cercle d'épargne
+        ou rejoignez celui d'un proche avec un code d'invitation.
+      </p>
+      <div class="welcome-actions">
+        <a mat-flat-button routerLink="/groups/new">
+          <mat-icon>add</mat-icon>
+          {{ 'groups.create' | t }}
+        </a>
+        <a mat-stroked-button routerLink="/groups/join">
+          <mat-icon>group_add</mat-icon>
+          {{ 'groups.join' | t }}
+        </a>
+      </div>
+    </div>
+  </app-ui-card>
+} @else {
+  <section class="stats-grid" aria-label="Indicateurs clés">
+    <app-ui-stat-card
+      [label]="'dashboard.stat.groups' | t"
+      [value]="'' + facade.groupsCount()"
+      icon="groups"
+      tone="green"
+      [linkLabel]="'dashboard.stat.viewGroups' | t"
+      linkTo="/groups/mine"
+    />
+    <app-ui-stat-card
+      [label]="'dashboard.stat.totalSaved' | t"
+      [value]="facade.totalSavedAmount() | madCurrency"
+      icon="account_balance_wallet"
+      tone="green"
+    />
+    <app-ui-stat-card
+      [label]="'dashboard.stat.thisMonth' | t"
+      [value]="facade.thisMonthAmount() | madCurrency"
+      icon="calendar_today"
+      tone="green"
+      [deltaChip]="facade.monthChip()?.label ?? ''"
+    />
+    <app-ui-stat-card
+      [label]="'dashboard.stat.nextDraw' | t"
+      [value]="
+        facade.statNextDays() !== null
+          ? facade.statNextDays() === 0
+            ? ('dashboard.today' | t)
+            : ('dashboard.daysPrefix' | t: { days: facade.statNextDays()! })
+          : ('dashboard.noSchedule' | t)
+      "
+      icon="hourglass_top"
+      tone="orange"
+    />
+  </section>
+
+  <div class="dashboard-grid">
+    <div class="left-col">
+      <app-ui-card>
+        <app-ui-card-header
+          [title]="'dashboard.myGroups' | t"
+          icon="groups"
+          [linkLabel]="'dashboard.viewAll' | t"
+          linkTo="/groups/mine"
+        />
+
+        @if (facade.groupSummaries().length === 0) {
+          <app-ui-empty-state
+            icon="search_off"
+            title="Aucun groupe ne correspond à votre recherche"
+            description="Essayez un autre nom de groupe."
+          />
+        } @else {
+          <div class="groups-list">
+            @for (group of facade.groupSummaries(); track group.id) {
+              <div class="group-row">
+                <app-ui-avatar [name]="group.name" [size]="44" shape="square" />
+
+                <div class="group-meta">
+                  <a class="group-name" [routerLink]="['/groups', group.id]">
+                    {{ group.name }}
+                  </a>
+                  <span class="group-members">
+                    {{ 'groups.membersCount' | t: { count: group.memberCount } }}
+                  </span>
+                </div>
+
+                <div class="group-progress">
+                  @if (group.isDraft) {
+                    <span class="draft-note">En attente de démarrage</span>
+                  } @else {
+                    <app-ui-progress-bar
+                      [value]="group.progressPercent"
+                      [tone]="group.progressTone"
+                      [ariaLabel]="group.name"
+                    />
+                    <span class="progress-text">
+                      {{ group.collectedAmount | madCurrency }} /
+                      {{ group.potAmount | madCurrency }}
+                    </span>
+                  }
+                </div>
+
+                <app-ui-status-chip
+                  [label]="group.statusKey | t"
+                  [tone]="group.statusTone"
+                />
+
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matMenuTriggerFor]="groupMenu"
+                  [attr.aria-label]="'Options pour ' + group.name"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #groupMenu="matMenu">
+                  <a mat-menu-item [routerLink]="['/groups', group.id]">
+                    <mat-icon>visibility</mat-icon>
+                    <span>{{ 'dashboard.viewDetails' | t }}</span>
+                  </a>
+                  @if (group.role === 'MEMBER' && group.status === 'DRAFT') {
+                    <button
+                      mat-menu-item
+                      type="button"
+                      (click)="onLeaveGroup(group.id)"
+                    >
+                      <mat-icon>exit_to_app</mat-icon>
+                      <span>{{ 'groups.leaveGroup' | t }}</span>
+                    </button>
+                  }
+                </mat-menu>
+              </div>
+            }
+          </div>
+        }
+      </app-ui-card>
+
+      <app-ui-card>
+        <app-ui-card-header
+          [title]="'dashboard.recentTransactions' | t"
+          icon="history"
+          [linkLabel]="'dashboard.viewAllFem' | t"
+          linkTo="/transactions"
+        />
+
+        @if (facade.recentTransactions().length === 0) {
+          <app-ui-empty-state
+            icon="receipt_long"
+            title="Aucune transaction récente"
+            description="Vos cotisations confirmées et cagnottes reçues apparaîtront ici."
+          />
+        } @else {
+          <div class="tx-table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>{{ 'dashboard.description' | t }}</th>
+                  <th>{{ 'dashboard.amount' | t }}</th>
+                  <th>{{ 'dashboard.date' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tx of facade.recentTransactions(); track $index) {
+                  <tr>
+                    <td>
+                      <div class="tx-desc">
+                        <span
+                          class="tx-badge"
+                          [class.in]="tx.direction === 'IN'"
+                          [class.out]="tx.direction === 'OUT'"
+                        >
+                          {{ tx.direction === 'IN' ? '+' : '−' }}
+                        </span>
+                        <span>{{ tx.description }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <strong
+                        [class.amount-in]="tx.direction === 'IN'"
+                        [class.amount-out]="tx.direction === 'OUT'"
+                      >
+                        {{ tx.signedAmount | madCurrency: true }}
+                      </strong>
+                    </td>
+                    <td class="tx-date">{{ tx.date | frenchDate: 'datetime' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </app-ui-card>
+    </div>
+
+    <div class="right-col">
+      <app-ui-card [noPadding]="true">
+        <div
+          class="next-draw-header"
+          [class.header-danger]="facade.nextPayment()?.overdue"
+          [class.header-warning]="
+            facade.nextPayment() && !facade.nextPayment()!.overdue && facade.nextPayment()!.daysLeft <= 3
+          "
+        >
+          <mat-icon>event_available</mat-icon>
+          <span>{{ 'dashboard.nextPayoutCard' | t }}</span>
+        </div>
+
+        <div class="next-draw-body" data-testid="next-action-card">
+          @if (facade.nextCardMode() === 'PAY' && facade.nextPayment(); as pay) {
+            <div class="next-draw-main">
+              <div>
+                <div class="next-action-title" [class.overdue-text]="pay.overdue">
+                  Vous devez payer {{ pay.amount.amount | madCurrency }} avant le
+                  {{ pay.dueDate | frenchDate }}
+                </div>
+                <p class="next-date">{{ pay.groupName }} — Tour #{{ pay.roundNumber }}</p>
+                @if (facade.nextPayout(); as payout) {
+                  <p class="next-secondary">
+                    Prochaine cagnotte : vous recevez
+                    <strong>{{ payout.expectedAmount.amount | madCurrency }}</strong> dans
+                    {{ payout.daysLeft }} jours ({{ payout.expectedDate | frenchDate }})
+                  </p>
+                }
+              </div>
+            </div>
+
+            <a
+              mat-flat-button
+              class="details-pill-btn"
+              [routerLink]="['/groups', pay.groupId]"
+            >
+              <span>{{ 'dashboard.viewDetails' | t }}</span>
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </a>
+          } @else if (facade.nextCardMode() === 'RECEIVE' && facade.nextPayout(); as payout) {
+            <div class="next-draw-main">
+              <div>
+                <div class="next-days">
+                  Vous recevez la cagnotte dans {{ payout.daysLeft }} jours
+                </div>
+                <p class="next-date">{{ payout.expectedDate | frenchDate: 'long' }}</p>
+                <p class="next-recipient">
+                  {{ payout.groupName }} —
+                  <strong>{{ payout.expectedAmount.amount | madCurrency }}</strong>
+                </p>
+              </div>
+
+              <svg class="draw-illustration" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                <rect
+                  x="14"
+                  y="26"
+                  width="52"
+                  height="40"
+                  rx="8"
+                  fill="#E8F5EC"
+                  stroke="#0B6B3F"
+                  stroke-width="2"
+                />
+                <path
+                  d="M26 26l14-14 14 14"
+                  fill="#FFFFFF"
+                  stroke="#0B6B3F"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <rect x="30" y="34" width="20" height="4" rx="2" fill="#0B6B3F" />
+                <circle cx="62" cy="18" r="4" fill="#F2994A" />
+              </svg>
+            </div>
+
+            <a
+              mat-flat-button
+              class="details-pill-btn"
+              [routerLink]="['/groups', payout.groupId]"
+            >
+              <span>{{ 'dashboard.viewDetails' | t }}</span>
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </a>
+          } @else {
+            <p class="no-draw-text">
+              Aucun paiement en attente ni tour planifié pour le moment.
+            </p>
+            <a mat-stroked-button routerLink="/groups/mine">
+              {{ 'dashboard.stat.viewGroups' | t }}
+            </a>
+          }
+        </div>
+      </app-ui-card>
+
+      <app-ui-card>
+        <app-ui-card-header [title]="'dashboard.myProgress' | t" icon="track_changes" />
+
+        <div class="progress-card-body">
+          <app-ui-donut-progress [value]="facade.progressSummary().percentage" />
+
+          <div class="progress-stats">
+            <p class="goal-line">
+              {{ 'dashboard.goalLabel' | t }} :
+              <strong>{{ facade.progressSummary().expectedTotal | madCurrency }}</strong>
+            </p>
+            <p class="remaining-line">
+              {{ 'dashboard.remainingLabel' | t }} :
+              <strong>{{ facade.progressSummary().remainingTotal | madCurrency }}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="encourage-banner">
+          <mat-icon>emoji_events</mat-icon>
+          <span>{{ facade.progressSummary().encouragementKey | t }}</span>
+        </div>
+      </app-ui-card>
+    </div>
+  </div>
+}

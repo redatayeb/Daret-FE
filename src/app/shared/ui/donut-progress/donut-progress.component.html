@@ -1,0 +1,24 @@
+<div class="donut-wrap" [style.width.px]="size()" [style.height.px]="size()">
+  <svg
+    [attr.width]="size()"
+    [attr.height]="size()"
+    viewBox="0 0 120 120"
+    role="img"
+    [attr.aria-label]="clamped() + '%'"
+  >
+    <circle class="track" cx="60" cy="60" [attr.r]="radius" stroke-width="12" fill="none" />
+    <circle
+      class="progress"
+      cx="60"
+      cy="60"
+      [attr.r]="radius"
+      stroke-width="12"
+      fill="none"
+      stroke-linecap="round"
+      [attr.stroke-dasharray]="circumference"
+      [attr.stroke-dashoffset]="dashOffset()"
+      transform="rotate(-90 60 60)"
+    />
+  </svg>
+  <span class="donut-label">{{ clamped() }}%</span>
+</div>

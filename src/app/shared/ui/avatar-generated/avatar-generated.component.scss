@@ -1,0 +1,15 @@
+.avatar {
+  border-radius: var(--radius-full);
+  color: #ffffff;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  user-select: none;
+  letter-spacing: 0.02em;
+}
+
+.avatar.rounded-square {
+  border-radius: var(--radius-md);
+}

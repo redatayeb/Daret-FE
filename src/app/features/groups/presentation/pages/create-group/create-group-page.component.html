@@ -1,0 +1,72 @@
+<div class="form-container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Create a Daret Group</mat-card-title>
+      <mat-card-subtitle>
+        Set the monthly contribution and number of participants
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="group-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Group name</mat-label>
+          <input matInput type="text" formControlName="name" placeholder="Family Daret 2027" />
+          @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+            <mat-error>Group name is required</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Description (optional)</mat-label>
+          <textarea matInput rows="3" formControlName="description"></textarea>
+        </mat-form-field>
+
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Monthly amount (MAD)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="monthlyAmount" />
+            @if (
+              form.controls.monthlyAmount.hasError('min') &&
+              form.controls.monthlyAmount.touched
+            ) {
+              <mat-error>Must be greater than 0</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Max members</mat-label>
+            <input matInput type="number" formControlName="maxMembers" />
+            @if (form.controls.maxMembers.hasError('min') && form.controls.maxMembers.touched) {
+              <mat-error>Minimum 2 members</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Start date (optional)</mat-label>
+          <input matInput type="date" formControlName="startDate" />
+        </mat-form-field>
+
+        @if (groupsFacade.error(); as errorMessage) {
+          <p class="error-banner" role="alert">{{ errorMessage }}</p>
+        }
+
+        <div class="actions">
+          <a mat-button routerLink="/groups">Cancel</a>
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="groupsFacade.creating() || form.invalid"
+          >
+            @if (groupsFacade.creating()) {
+              <mat-spinner diameter="20" />
+            } @else {
+              Create Group
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

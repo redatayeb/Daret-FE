@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>Justificatif de paiement</h2>
+<mat-dialog-content>
+  <app-proof-uploader
+    [contributionId]="data.contributionId"
+    [existingProof]="data.existingProof"
+    [autoUpload]="true"
+    (uploaded)="dialogRef.close(true)"
+    (deleted)="dialogRef.close(true)"
+  />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Fermer</button>
+</mat-dialog-actions>

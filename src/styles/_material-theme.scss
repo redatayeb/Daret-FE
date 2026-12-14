@@ -1,0 +1,97 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$green-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: (
+        plain-family: var(--font-sans),
+        brand-family: var(--font-sans),
+      ),
+      density: 0,
+    )
+  );
+
+  --mat-sys-primary: var(--color-primary);
+  --mat-sys-on-primary: var(--color-on-primary);
+  --mat-sys-primary-container: var(--color-primary-soft);
+  --mat-sys-on-primary-container: var(--color-primary);
+  --mat-sys-tertiary: var(--color-orange);
+  --mat-sys-on-tertiary: var(--color-text);
+  --mat-sys-tertiary-container: var(--color-orange-soft);
+  --mat-sys-background: var(--color-bg);
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-surface-container: var(--color-surface);
+  --mat-sys-surface-container-low: var(--color-bg);
+  --mat-sys-surface-container-high: var(--color-surface-muted);
+  --mat-sys-on-surface: var(--color-text);
+  --mat-sys-on-surface-variant: var(--color-text-muted);
+  --mat-sys-outline: var(--color-border-strong);
+  --mat-sys-outline-variant: var(--color-border);
+  --mat-sys-error: var(--color-danger);
+  --mat-sys-error-container: var(--color-danger-bg);
+  --mat-sys-corner-small: var(--radius-sm);
+  --mat-sys-corner-medium: var(--radius-md);
+  --mat-sys-corner-large: var(--radius-lg);
+}
+
+.mat-mdc-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.mat-mdc-button-base {
+  min-height: var(--touch-target-min);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button {
+  border-radius: var(--radius-full);
+}
+
+.mat-mdc-outlined-button {
+  border-radius: var(--radius-full);
+  border-color: var(--color-border-strong);
+}
+
+.mat-mdc-icon-button {
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  background-color: var(--color-text);
+  color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: var(--color-primary);
+  --mdc-linear-progress-track-color: var(--color-surface-muted);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.mat-mdc-tab-group {
+  --mdc-tab-indicator-active-indicator-color: var(--color-primary);
+  --mat-tab-header-active-label-text-color: var(--color-primary);
+  --mat-tab-header-inactive-label-text-color: var(--color-text-muted);
+}
